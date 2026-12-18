@@ -1,0 +1,2 @@
+SET Mensaje TO $'''Hola desde Claude. Si ves esto, el pegado funciona.'''
+Display.ShowMessageDialog.ShowMessage Title: $'''Prueba de pegado''' Message: Mensaje Icon: Display.Icon.Information Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> ButtonPressed

@@ -1,0 +1,138 @@
+// =====================================================================
+// DAX: tabla calendario, columnas calculadas y medidas del Monitor de Siniestros
+// =====================================================================
+
+// ---------------------------------------------------------------------
+// Tabla calculada: dCalendario  (marcar como tabla de fechas por [Fecha])
+// ---------------------------------------------------------------------
+dCalendario =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2025, 1, 1 ), DATE ( 2026, 12, 31 ) ),
+    "Año", YEAR ( [Date] ),
+    "MesNum", MONTH ( [Date] ),
+    "MesInicio", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+    "Mes", FORMAT ( [Date], "MMM yyyy", "es-PE" ),
+    "Trimestre", "T" & QUARTER ( [Date] )
+)
+// renombrar [Date] -> [Fecha]; ordenar [Mes] por [MesInicio]
+
+// ---------------------------------------------------------------------
+// Columnas calculadas en fSiniestros
+// ---------------------------------------------------------------------
+Abierto = ISBLANK ( fSiniestros[Fecha_Cierre] )
+
+Dias_Habiles =
+VAR _corte = MAX ( Parametros[FechaCorte] )
+VAR _fin = COALESCE ( fSiniestros[Fecha_Cierre], _corte )
+RETURN
+    NETWORKDAYS ( fSiniestros[Fecha_Reporte], _fin, 1, dFeriados ) - 1
+
+SLA_Dias = RELATED ( dRamo[SLA_Dias_Habiles] )
+
+Estado_SLA =
+IF ( fSiniestros[Dias_Habiles] <= fSiniestros[SLA_Dias], "Dentro de SLA", "Fuera de SLA" )
+
+Riesgo =
+VAR _m = fSiniestros[Monto_Reclamado]
+RETURN
+    SWITCH (
+        TRUE (),
+        _m >= MAX ( Parametros[UmbralAlto] ), "Alto",
+        _m >= MAX ( Parametros[UmbralMedio] ), "Medio",
+        "Bajo"
+    )
+
+Requiere_Aprobacion = fSiniestros[Monto_Reclamado] > MAX ( Parametros[UmbralAprobacion] )
+
+// ---------------------------------------------------------------------
+// Medidas (tabla _Medidas)
+// ---------------------------------------------------------------------
+// --- Volumen
+Siniestros = COUNTROWS ( fSiniestros )
+
+Siniestros Mes Anterior =
+CALCULATE ( [Siniestros], DATEADD ( dCalendario[Fecha], -1, MONTH ) )
+
+Siniestros MoM % =
+DIVIDE ( [Siniestros] - [Siniestros Mes Anterior], [Siniestros Mes Anterior] )
+
+Siniestros YTD = TOTALYTD ( [Siniestros], dCalendario[Fecha] )
+
+Siniestros Cerrados =
+CALCULATE ( [Siniestros], fSiniestros[Abierto] = FALSE () )
+
+// --- Servicio / SLA
+Backlog =
+CALCULATE ( [Siniestros], fSiniestros[Abierto] = TRUE () )
+
+Abiertos Fuera SLA =
+CALCULATE (
+    [Siniestros],
+    fSiniestros[Abierto] = TRUE (),
+    fSiniestros[Estado_SLA] = "Fuera de SLA"
+)
+
+% Dentro SLA =
+DIVIDE (
+    CALCULATE ( [Siniestros Cerrados], fSiniestros[Estado_SLA] = "Dentro de SLA" ),
+    [Siniestros Cerrados]
+)
+
+% Abiertos Fuera SLA = DIVIDE ( [Abiertos Fuera SLA], [Backlog] )
+
+Tiempo Promedio Atencion =
+CALCULATE ( AVERAGE ( fSiniestros[Dias_Habiles] ), fSiniestros[Abierto] = FALSE () )
+
+Pendientes Aprobacion =
+CALCULATE (
+    [Siniestros],
+    fSiniestros[Abierto] = TRUE (),
+    fSiniestros[Requiere_Aprobacion] = TRUE ()
+)
+
+Tasa Rechazo =
+DIVIDE (
+    CALCULATE ( [Siniestros], fSiniestros[Estado] = "Rechazado" ),
+    [Siniestros Cerrados]
+)
+
+// --- Montos y siniestralidad
+Monto Reclamado = SUM ( fSiniestros[Monto_Reclamado] )
+
+Monto Pagado = SUM ( fSiniestros[Monto_Pagado] )
+
+Monto Pagado YTD = TOTALYTD ( [Monto Pagado], dCalendario[Fecha] )
+
+Prima Devengada = SUM ( fPrimas[Prima_Devengada] )
+
+Siniestralidad = DIVIDE ( [Monto Pagado], [Prima Devengada] )
+
+// meta ponderada por prima (sirve con y sin filtro de ramo)
+Siniestralidad Meta =
+DIVIDE (
+    SUMX ( VALUES ( dRamo[Ramo] ), [Prima Devengada] * CALCULATE ( MAX ( dRamo[Siniestralidad_Meta] ) ) ),
+    [Prima Devengada]
+)
+
+Brecha vs Meta = [Siniestralidad] - [Siniestralidad Meta]
+
+Siniestralidad Mes Anterior =
+CALCULATE ( [Siniestralidad], DATEADD ( dCalendario[Fecha], -1, MONTH ) )
+
+// --- Ranking
+Ranking Analista SLA =
+IF (
+    HASONEVALUE ( dAnalista[Nombre] ),
+    RANKX ( ALLSELECTED ( dAnalista[Nombre] ), [% Dentro SLA], , DESC, DENSE )
+)
+
+// --- Textos para tarjetas / alertas
+Etiqueta MoM =
+VAR _v = [Siniestros MoM %]
+RETURN
+    IF ( ISBLANK ( _v ), "Sin mes previo", FORMAT ( _v, "+0.0%;-0.0%" ) & " vs mes anterior" )
+
+Etiqueta Brecha =
+VAR _b = [Brecha vs Meta]
+RETURN
+    FORMAT ( _b * 100, "+0.0;-0.0" ) & " pp vs meta " & FORMAT ( [Siniestralidad Meta], "0%" )

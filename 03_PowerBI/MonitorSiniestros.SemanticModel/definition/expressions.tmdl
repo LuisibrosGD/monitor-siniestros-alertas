@@ -1,0 +1,5 @@
+expression RutaExcel = "C:\CHAMBA\Proyectos\monitor-siniestros\02_Excel\Monitor_Siniestros.xlsx" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 5a603e12-5110-488c-9db8-02d1592d9660
+
+	annotation PBI_ResultType = Text
+

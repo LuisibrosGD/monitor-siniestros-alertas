@@ -1,0 +1,26 @@
+model Model
+	culture: es-PE
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-PE
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["_Medidas","fSiniestros","fPrimas","dRamo","dAnalista","dFeriados","Parametros","RutaExcel"]
+
+ref table _Medidas
+ref table fSiniestros
+ref table fPrimas
+ref table dCalendario
+ref table dRamo
+ref table dAnalista
+ref table dFeriados
+ref table Parametros
+
+ref cultureInfo es-PE
+

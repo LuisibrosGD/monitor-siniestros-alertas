@@ -1,0 +1,11 @@
+﻿ID_Analista,Nombre,Ramo_Especialidad,Email,Activo
+AN01,Lucía Paredes,Vehicular,lucia.paredes@ejemplo.com,Sí
+AN02,Diego Huamán,Vehicular,diego.huaman@ejemplo.com,Sí
+AN03,Valeria Quispe,Vehicular,valeria.quispe@ejemplo.com,Sí
+AN04,Jorge Salazar,Vehicular,jorge.salazar@ejemplo.com,Sí
+AN05,Camila Rojas,Salud,camila.rojas@ejemplo.com,Sí
+AN06,Renato Flores,Salud,renato.flores@ejemplo.com,Sí
+AN07,Andrea Mendoza,Salud,andrea.mendoza@ejemplo.com,Sí
+AN08,Martín Chávez,Hogar,martin.chavez@ejemplo.com,Sí
+AN09,Sofía Vargas,Vida,sofia.vargas@ejemplo.com,Sí
+AN10,Gabriel Torres,Vida,gabriel.torres@ejemplo.com,Sí

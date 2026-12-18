@@ -1,0 +1,182 @@
+table fSiniestros
+	lineageTag: a1ff1588-d86b-43de-99ac-9919cfcb53f7
+
+	column ID_Siniestro
+		dataType: string
+		lineageTag: d1bf374f-2258-487b-97e7-3c4e46a30053
+		summarizeBy: none
+		sourceColumn: ID_Siniestro
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_Poliza
+		dataType: string
+		lineageTag: 8e2cdf24-a41e-493f-8188-37afa7857915
+		summarizeBy: none
+		sourceColumn: ID_Poliza
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ramo
+		dataType: string
+		isHidden
+		lineageTag: 2038580a-b240-4081-b036-3a4f3cb26254
+		summarizeBy: none
+		sourceColumn: Ramo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fecha_Ocurrencia
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 95fc9ff9-6f44-4c95-b17b-35da6a3ca49d
+		summarizeBy: none
+		sourceColumn: Fecha_Ocurrencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Fecha_Reporte
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 25e4cc17-2c8d-4498-b5ca-8698a3fc6e24
+		summarizeBy: none
+		sourceColumn: Fecha_Reporte
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Fecha_Cierre
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: d1a3580e-7f6f-4cdd-95f5-02a20fb7f7bf
+		summarizeBy: none
+		sourceColumn: Fecha_Cierre
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Estado
+		dataType: string
+		lineageTag: eded9421-da9a-4df4-9d87-c148580fa7c7
+		summarizeBy: none
+		sourceColumn: Estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Canal_Reporte
+		dataType: string
+		lineageTag: 04cdcce3-442f-4251-99f1-142c076a9986
+		summarizeBy: none
+		sourceColumn: Canal_Reporte
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: d68412aa-4045-42ba-bcca-4b9e7de0d5d1
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_Analista
+		dataType: string
+		isHidden
+		lineageTag: d140a6c7-577a-4460-826c-1ad5a690880b
+		summarizeBy: none
+		sourceColumn: ID_Analista
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto_Reclamado
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9160671c-a319-4d0f-bd0b-1a750b360baa
+		summarizeBy: sum
+		sourceColumn: Monto_Reclamado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto_Pagado
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 70a44bc0-1507-43e9-8b5e-9afe0973f051
+		summarizeBy: sum
+		sourceColumn: Monto_Pagado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Abierto = ISBLANK ( fSiniestros[Fecha_Cierre] )
+		dataType: boolean
+		lineageTag: d90eac30-8c01-4d66-902c-a3158df87511
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dias_Habiles =
+			VAR _corte = MAX ( Parametros[FechaCorte] )
+			VAR _fin = COALESCE ( fSiniestros[Fecha_Cierre], _corte )
+			RETURN
+			    NETWORKDAYS ( fSiniestros[Fecha_Reporte], _fin, 1, dFeriados ) - 1
+		dataType: int64
+		formatString: 0
+		lineageTag: 60eafddf-52f1-48a1-b6c5-52699aa40ec4
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column SLA_Dias = RELATED ( dRamo[SLA_Dias_Habiles] )
+		dataType: int64
+		formatString: 0
+		lineageTag: a07a6439-58a7-4c04-a2d2-788f3d36b114
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Estado_SLA = IF ( fSiniestros[Dias_Habiles] <= fSiniestros[SLA_Dias], "Dentro de SLA", "Fuera de SLA" )
+		dataType: string
+		lineageTag: 89a2602e-d429-4739-b859-3401513692f2
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Riesgo =
+			VAR _m = fSiniestros[Monto_Reclamado]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        _m >= MAX ( Parametros[UmbralAlto] ), "Alto",
+			        _m >= MAX ( Parametros[UmbralMedio] ), "Medio",
+			        "Bajo"
+			    )
+		dataType: string
+		lineageTag: b2402cb2-5ab1-4ad8-8cf3-74b34ae5b20d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Requiere_Aprobacion = fSiniestros[Monto_Reclamado] > MAX ( Parametros[UmbralAprobacion] )
+		dataType: boolean
+		lineageTag: 09e7098f-f4e9-4db8-bf95-cf86149f1093
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fSiniestros = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Tabla = Origen{[Item = "tSiniestros", Kind = "Table"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"ID_Siniestro", "ID_Poliza", "Ramo", "Fecha_Ocurrencia", "Fecha_Reporte", "Fecha_Cierre", "Estado", "Canal_Reporte", "Region", "ID_Analista", "Monto_Reclamado", "Monto_Pagado"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"ID_Siniestro", type text}, {"ID_Poliza", type text}, {"Ramo", type text}, {"Fecha_Ocurrencia", type date}, {"Fecha_Reporte", type date}, {"Fecha_Cierre", type date}, {"Estado", type text}, {"Canal_Reporte", type text}, {"Region", type text}, {"ID_Analista", type text}, {"Monto_Reclamado", type number}, {"Monto_Pagado", type number}}),
+				    SinVacias = Table.SelectRows(Tipos, each [ID_Siniestro] <> null and [ID_Siniestro] <> "")
+				in
+				    SinVacias
+
+	annotation PBI_ResultType = Table
+

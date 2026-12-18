@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "MonitorSiniestros"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "69babc6b-dd21-47bb-a2f1-af6418ca33a8"
+  }
+}

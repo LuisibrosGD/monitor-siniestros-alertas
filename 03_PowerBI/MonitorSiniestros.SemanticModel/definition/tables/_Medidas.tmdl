@@ -1,0 +1,177 @@
+table _Medidas
+	lineageTag: f8d09cf5-49af-433c-9c1d-a66664d19902
+
+	measure Siniestros = COUNTROWS ( fSiniestros )
+		formatString: #,0
+		displayFolder: Volumen
+		lineageTag: 1546163c-9439-4cec-a597-d39106b1138c
+
+	measure 'Siniestros Cerrados' = CALCULATE ( [Siniestros], fSiniestros[Abierto] = FALSE () )
+		formatString: #,0
+		displayFolder: Volumen
+		lineageTag: e0ee0799-0dc6-40c9-8b96-f55a65ddd9f7
+
+	measure 'Siniestros Mes Ref' =
+			VAR _ref = MIN ( MAX ( dCalendario[Fecha] ), EOMONTH ( MAX ( Parametros[FechaCorte] ), -1 ) )
+			VAR _ini = DATE ( YEAR ( _ref ), MONTH ( _ref ), 1 )
+			RETURN
+			    CALCULATE ( [Siniestros], DATESBETWEEN ( dCalendario[Fecha], _ini, _ref ) )
+		formatString: #,0
+		displayFolder: Volumen
+		lineageTag: a4c8fb80-5b04-4a2c-acf0-0b935a064dfc
+
+	measure 'Siniestros Mes Previo' =
+			VAR _ref = MIN ( MAX ( dCalendario[Fecha] ), EOMONTH ( MAX ( Parametros[FechaCorte] ), -1 ) )
+			VAR _ini = DATE ( YEAR ( _ref ), MONTH ( _ref ), 1 )
+			RETURN
+			    CALCULATE ( [Siniestros], DATESBETWEEN ( dCalendario[Fecha], EDATE ( _ini, -1 ), _ini - 1 ) )
+		formatString: #,0
+		displayFolder: Volumen
+		lineageTag: 3db165bf-c5da-4a3c-aa7b-a868ef9ebfed
+
+	measure 'Siniestros MoM %' = DIVIDE ( [Siniestros Mes Ref] - [Siniestros Mes Previo], [Siniestros Mes Previo] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Volumen
+		lineageTag: 117e26da-8e2c-4837-8d88-d8b531953170
+
+	measure 'Siniestros YTD' = TOTALYTD ( [Siniestros], dCalendario[Fecha] )
+		formatString: #,0
+		displayFolder: Volumen
+		lineageTag: d7633252-b308-4439-bd4b-77c56476e30b
+
+	measure Backlog = CALCULATE ( [Siniestros], fSiniestros[Abierto] = TRUE () )
+		formatString: #,0
+		displayFolder: Servicio
+		lineageTag: ef1610a0-bea0-4b0a-b909-e4081ace6b28
+
+	measure 'Abiertos Fuera SLA' =
+			CALCULATE (
+			    [Siniestros],
+			    fSiniestros[Abierto] = TRUE (),
+			    fSiniestros[Estado_SLA] = "Fuera de SLA"
+			)
+		formatString: #,0
+		displayFolder: Servicio
+		lineageTag: ab7025e9-3033-4fdf-96f0-8eb8ad7e019c
+
+	measure '% Dentro SLA' =
+			DIVIDE (
+			    CALCULATE ( [Siniestros Cerrados], fSiniestros[Estado_SLA] = "Dentro de SLA" ),
+			    [Siniestros Cerrados]
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Servicio
+		lineageTag: 431f3ac5-e669-4490-ad34-a01038e7b9dd
+
+	measure '% Abiertos Fuera SLA' = DIVIDE ( [Abiertos Fuera SLA], [Backlog] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Servicio
+		lineageTag: 0ade077c-f03f-4ae5-90e7-633daf8b5cc0
+
+	measure 'Tiempo Promedio Atencion' = CALCULATE ( AVERAGE ( fSiniestros[Dias_Habiles] ), fSiniestros[Abierto] = FALSE () )
+		formatString: 0.0
+		displayFolder: Servicio
+		lineageTag: b230e78b-3a9f-4df6-b682-613df8764c5b
+
+	measure 'Pendientes Aprobacion' =
+			CALCULATE (
+			    [Siniestros],
+			    fSiniestros[Abierto] = TRUE (),
+			    fSiniestros[Requiere_Aprobacion] = TRUE ()
+			)
+		formatString: #,0
+		displayFolder: Servicio
+		lineageTag: 4228297b-3820-4da7-807e-66dcf292352d
+
+	measure 'Tasa Rechazo' =
+			DIVIDE (
+			    CALCULATE ( [Siniestros], fSiniestros[Estado] = "Rechazado" ),
+			    [Siniestros Cerrados]
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Servicio
+		lineageTag: b2179d6d-7ca8-44e5-8e6a-00406f85d0ce
+
+	measure 'Monto Reclamado' = SUM ( fSiniestros[Monto_Reclamado] )
+		formatString: #,0
+		displayFolder: Montos
+		lineageTag: 5b315baf-218c-4702-865e-50987249c9bc
+
+	measure 'Monto Pagado' = SUM ( fSiniestros[Monto_Pagado] )
+		formatString: #,0
+		displayFolder: Montos
+		lineageTag: e3de3f1e-5708-4784-bbc2-d0b5aa37583c
+
+	measure 'Monto Pagado YTD' = TOTALYTD ( [Monto Pagado], dCalendario[Fecha] )
+		formatString: #,0
+		displayFolder: Montos
+		lineageTag: 17d88efd-1099-4bd1-89d8-35c7ec9ab95f
+
+	measure 'Prima Devengada' = SUM ( fPrimas[Prima_Devengada] )
+		formatString: #,0
+		displayFolder: Montos
+		lineageTag: 4a7e0fc0-c555-4fdd-9d0e-af885721ca41
+
+	measure Siniestralidad = DIVIDE ( [Monto Pagado], [Prima Devengada] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Siniestralidad
+		lineageTag: 3b8fd705-8739-4a16-b2dc-03bb217b04cf
+
+	measure 'Siniestralidad Meta' =
+			DIVIDE (
+			    SUMX ( VALUES ( dRamo[Ramo] ), [Prima Devengada] * CALCULATE ( MAX ( dRamo[Siniestralidad_Meta] ) ) ),
+			    [Prima Devengada]
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Siniestralidad
+		lineageTag: be1c3497-85f8-4270-97d5-b5c18bc2562e
+
+	measure 'Brecha vs Meta' = [Siniestralidad] - [Siniestralidad Meta]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Siniestralidad
+		lineageTag: b97450d0-568d-4c57-8ec5-9e0182a0ac68
+
+	measure 'Ranking Analista SLA' =
+			IF (
+			    HASONEVALUE ( dAnalista[Nombre] ),
+			    RANKX ( ALLSELECTED ( dAnalista[Nombre] ), [% Dentro SLA], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: Servicio
+		lineageTag: f4498850-68eb-4a80-beda-1d32e3eca472
+
+	measure 'Etiqueta MoM' =
+			VAR _v = [Siniestros MoM %]
+			VAR _ref = MIN ( MAX ( dCalendario[Fecha] ), EOMONTH ( MAX ( Parametros[FechaCorte] ), -1 ) )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        "Sin mes previo",
+			        FORMAT ( _ref, "mmm yyyy", "es-PE" ) & ": " & FORMAT ( _v, "+0.0%;-0.0%" ) & " vs mes anterior"
+			    )
+		displayFolder: Etiquetas
+		lineageTag: 9d4e4627-8d82-4c8e-8f4f-5dae9eeacbad
+
+	measure 'Etiqueta Brecha' = FORMAT ( [Brecha vs Meta] * 100, "+0.0;-0.0" ) & " pp vs meta " & FORMAT ( [Siniestralidad Meta], "0%" )
+		displayFolder: Etiquetas
+		lineageTag: b800e021-ab49-4d82-acc7-86dda3a92873
+
+	column Columna
+		dataType: string
+		isHidden
+		lineageTag: 5cee7fda-8047-4abf-bd89-319a8a1b2423
+		summarizeBy: none
+		sourceColumn: Columna
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Origen = #table(type table [Columna = text], {})
+				in
+				    Origen
+
+	annotation PBI_ResultType = Table
+

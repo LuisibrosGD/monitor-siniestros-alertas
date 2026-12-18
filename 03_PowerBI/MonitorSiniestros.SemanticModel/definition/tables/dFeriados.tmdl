@@ -1,0 +1,27 @@
+table dFeriados
+	isHidden
+	lineageTag: a2c181bf-e7c5-4798-b2bc-d30ed222edf1
+
+	column Fecha
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 132eceef-b66d-4828-b791-029ca9d18fd1
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition dFeriados = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Tabla = Origen{[Item = "tFeriados", Kind = "Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Tabla, {{"Fecha", type date}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

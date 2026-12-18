@@ -1,0 +1,15 @@
+# Salidas generadas por los flujos de escritorio
+04_PowerAutomate/salidas/
+
+# Copia de trabajo del Excel (la escribe el Flujo B)
+02_Excel/Monitor_Siniestros_demo.xlsx
+
+# Configuración local y caché de Power BI Desktop
+03_PowerBI/**/.pbi/localSettings.json
+03_PowerBI/**/.pbi/cache.abf
+
+# Python
+__pycache__/
+
+# Archivos temporales de Office (bloqueo de archivos abiertos)
+~$*

@@ -1,0 +1,80 @@
+table dCalendario
+	lineageTag: 51157acb-855d-4495-a979-bfb32eb5528e
+	dataCategory: Time
+
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 56990ce9-0e15-42ed-bc46-8aed72d1d22c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fecha]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Anio
+		dataType: int64
+		formatString: 0
+		lineageTag: 211ed995-3af5-4660-9bce-4254ec982915
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Anio]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MesNum
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 76a56d23-8242-4f65-863e-d55e0a93ed76
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MesNum]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MesInicio
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		lineageTag: fbd49fb9-a05b-47fc-a4ff-944afb3fd51d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MesInicio]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		dataType: string
+		lineageTag: 51692b71-d411-4d62-a6cf-90a0ecc33aae
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes]
+		sortByColumn: MesInicio
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		dataType: string
+		lineageTag: 847c19da-6c09-4397-9b09-e6c43cc81b71
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCalendario = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    SELECTCOLUMNS ( CALENDAR ( DATE ( 2025, 1, 1 ), DATE ( 2026, 12, 31 ) ), "Fecha", [Date] ),
+				    "Anio", YEAR ( [Fecha] ),
+				    "MesNum", MONTH ( [Fecha] ),
+				    "MesInicio", DATE ( YEAR ( [Fecha] ), MONTH ( [Fecha] ), 1 ),
+				    "Mes", FORMAT ( [Fecha], "mmm yyyy", "es-PE" ),
+				    "Trimestre", "T" & QUARTER ( [Fecha] )
+				)
+
+	annotation PBI_ResultType = Table
+

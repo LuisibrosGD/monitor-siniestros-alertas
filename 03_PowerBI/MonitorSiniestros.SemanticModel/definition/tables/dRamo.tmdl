@@ -1,0 +1,41 @@
+table dRamo
+	lineageTag: 02fb1eee-4c2e-425c-9154-e9554cc6ddc4
+
+	column Ramo
+		dataType: string
+		lineageTag: 0865edec-5f87-4123-8a2e-238e282ae267
+		summarizeBy: none
+		sourceColumn: Ramo
+
+		annotation SummarizationSetBy = Automatic
+
+	column SLA_Dias_Habiles
+		dataType: int64
+		formatString: 0
+		lineageTag: 117adb6d-7683-412d-9222-da4e376f1e95
+		summarizeBy: none
+		sourceColumn: SLA_Dias_Habiles
+
+		annotation SummarizationSetBy = Automatic
+
+	column Siniestralidad_Meta
+		dataType: double
+		formatString: 0%
+		lineageTag: adb21372-3666-4d35-a2bb-9933fd7bb844
+		summarizeBy: none
+		sourceColumn: Siniestralidad_Meta
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dRamo = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Tabla = Origen{[Item = "tParametrosSLA", Kind = "Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Tabla, {{"Ramo", type text}, {"SLA_Dias_Habiles", Int64.Type}, {"Siniestralidad_Meta", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

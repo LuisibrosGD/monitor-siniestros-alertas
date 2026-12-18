@@ -1,0 +1,25 @@
+relationship 31d0d781-3dd5-472e-ab81-d51db8b743c0
+	fromColumn: fSiniestros.Fecha_Reporte
+	toColumn: dCalendario.Fecha
+
+relationship 97358075-74a8-4ca7-878e-c51adff436f0
+	isActive: false
+	fromColumn: fSiniestros.Fecha_Cierre
+	toColumn: dCalendario.Fecha
+
+relationship a8405b01-0403-4b14-8725-f48c4937ebc9
+	fromColumn: fPrimas.Mes
+	toColumn: dCalendario.Fecha
+
+relationship 06b172ea-ee34-4174-be13-7b49a06fcd8e
+	fromColumn: fSiniestros.Ramo
+	toColumn: dRamo.Ramo
+
+relationship 1cd37452-e1c7-4842-8325-2a0a4185f2a1
+	fromColumn: fPrimas.Ramo
+	toColumn: dRamo.Ramo
+
+relationship b9672dda-b3a1-4335-b8cc-11e86d0a8e06
+	fromColumn: fSiniestros.ID_Analista
+	toColumn: dAnalista.ID_Analista
+

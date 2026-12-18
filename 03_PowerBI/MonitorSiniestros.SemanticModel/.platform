@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "MonitorSiniestros"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "dacb350d-aa9e-4dbc-a5d3-89d1c9495226"
+  }
+}

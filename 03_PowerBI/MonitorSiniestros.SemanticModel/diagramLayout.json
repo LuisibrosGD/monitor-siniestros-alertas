@@ -1,0 +1,126 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 969.18482658119012,
+            "y": 159.28587723021269
+          },
+          "nodeIndex": "_Medidas",
+          "nodeLineageTag": "f8d09cf5-49af-433c-9c1d-a66664d19902",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": -50
+          },
+          "nodeIndex": "dAnalista",
+          "nodeLineageTag": "97b1d2af-a4a6-48f3-a569-9b872afc10b7",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 621.21670369531762,
+            "y": 70.935665527152878
+          },
+          "nodeIndex": "dCalendario",
+          "nodeLineageTag": "51157acb-855d-4495-a979-bfb32eb5528e",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1253.18482658119,
+            "y": 257.28587723021269
+          },
+          "nodeIndex": "dFeriados",
+          "nodeLineageTag": "a2c181bf-e7c5-4798-b2bc-d30ed222edf1",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 448.13888988460536,
+            "y": 416.57175446042538
+          },
+          "nodeIndex": "dRamo",
+          "nodeLineageTag": "02fb1eee-4c2e-425c-9154-e9554cc6ddc4",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 735.18482658119012,
+            "y": 369.53851770647805
+          },
+          "nodeIndex": "fPrimas",
+          "nodeLineageTag": "68cf38ba-2839-4fe0-9c81-5514e381a565",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.19847710319584,
+            "y": 63.611248182562576
+          },
+          "nodeIndex": "fSiniestros",
+          "nodeLineageTag": "a1ff1588-d86b-43de-99ac-9919cfcb53f7",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1537.18482658119,
+            "y": 221.28587723021269
+          },
+          "nodeIndex": "Parametros",
+          "nodeLineageTag": "fd863a44-b14f-4869-bd50-a059ca0e6cbc",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas las tablas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas las tablas",
+  "defaultDiagram": "Todas las tablas"
+}

@@ -1,0 +1,56 @@
+table dAnalista
+	lineageTag: 97b1d2af-a4a6-48f3-a569-9b872afc10b7
+
+	column ID_Analista
+		dataType: string
+		isHidden
+		lineageTag: 56f5497b-f069-45bd-a1b0-a73990d374b9
+		summarizeBy: none
+		sourceColumn: ID_Analista
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nombre
+		dataType: string
+		lineageTag: 54b94a83-5c07-48fe-acfd-bda8ebc6ac17
+		summarizeBy: none
+		sourceColumn: Nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ramo_Especialidad
+		dataType: string
+		lineageTag: a3040c17-45fd-4cd5-a5f4-8a52c2a7255f
+		summarizeBy: none
+		sourceColumn: Ramo_Especialidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column Email
+		dataType: string
+		lineageTag: 47c52ea1-6e80-4f34-863f-152dcdb5ccdb
+		summarizeBy: none
+		sourceColumn: Email
+
+		annotation SummarizationSetBy = Automatic
+
+	column Activo
+		dataType: string
+		lineageTag: 723b3780-cf7c-49b2-bf61-227fe72138d7
+		summarizeBy: none
+		sourceColumn: Activo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dAnalista = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Tabla = Origen{[Item = "tAnalistas", Kind = "Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Tabla, {{"ID_Analista", type text}, {"Nombre", type text}, {"Ramo_Especialidad", type text}, {"Email", type text}, {"Activo", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

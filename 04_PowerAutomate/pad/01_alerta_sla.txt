@@ -1,0 +1,31 @@
+SET RutaExcel TO $'''C:\CHAMBA\Proyectos\monitor-siniestros\02_Excel\Monitor_Siniestros.xlsx'''
+SET CarpetaSalida TO $'''C:\CHAMBA\Proyectos\monitor-siniestros\04_PowerAutomate\salidas'''
+Excel.LaunchExcel.LaunchAndOpenUnderExistingProcess Path: RutaExcel Visible: False ReadOnly: True Instance=> ExcelInstance
+Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: ExcelInstance Name: $'''Siniestros'''
+Excel.ReadFromExcel.ReadAllCells Instance: ExcelInstance FirstLineIsHeader: True RangeValue=> ExcelData
+Excel.CloseExcel.Close Instance: ExcelInstance
+SET Total TO 0
+SET Filas TO $''''''
+LOOP FOREACH CurrentItem IN ExcelData
+    IF CurrentItem['Abierto'] = $'''Sí''' THEN
+        IF CurrentItem['Estado_SLA'] = $'''Fuera de SLA''' THEN
+            SET Total TO Total + 1
+            SET Filas TO $'''%Filas%<tr><td>%CurrentItem['ID_Siniestro']%</td><td>%CurrentItem['Ramo']%</td><td>%CurrentItem['Analista']%</td><td>%CurrentItem['Dias_Habiles']%</td><td>%CurrentItem['SLA_Dias']%</td><td>%CurrentItem['Monto_Reclamado']%</td></tr>'''
+        END
+    END
+END
+DateTime.GetCurrentDateTime.Local DateTimeFormat: DateTime.DateTimeFormat.DateAndTime CurrentDateTime=> CurrentDateTime
+Text.ConvertDateTimeToText.FromCustomDateTime DateTime: CurrentDateTime CustomFormat: $'''yyyyMMdd''' Result=> Hoy
+SET RutaReporte TO $'''%CarpetaSalida%\Alerta_SLA_%Hoy%.html'''
+SET Html TO $'''<html><head><meta charset="utf-8"></head><body style="font-family:Segoe UI">
+<h2>Alerta SLA - Monitor de siniestros</h2>
+<p>Casos abiertos fuera de SLA: <b>%Total%</b></p>
+<table border="1" cellpadding="4" style="border-collapse:collapse">
+<tr style="background:#0B3C5D;color:white"><th>ID</th><th>Ramo</th><th>Analista</th><th>Días hábiles</th><th>SLA</th><th>Monto</th></tr>
+%Filas%
+</table></body></html>'''
+File.WriteText File: RutaReporte TextToWrite: Html AppendNewLine: False IfFileExists: File.IfFileExists.Overwrite Encoding: File.FileEncoding.UTF8
+IF Total > 0 THEN
+    Display.ShowMessageDialog.ShowMessage Title: $'''Alerta SLA''' Message: $'''Hay %Total% siniestros abiertos fuera de SLA. Se generó el reporte del día.''' Icon: Display.Icon.Warning Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> ButtonPressed
+    System.RunApplication.RunApplication ApplicationPath: RutaReporte WindowStyle: System.ProcessWindowStyle.Normal ProcessId=> AppProcessId
+END

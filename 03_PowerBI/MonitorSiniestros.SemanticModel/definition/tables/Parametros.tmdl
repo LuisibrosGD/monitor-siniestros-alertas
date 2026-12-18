@@ -1,0 +1,54 @@
+table Parametros
+	isHidden
+	lineageTag: fd863a44-b14f-4869-bd50-a059ca0e6cbc
+
+	column FechaCorte
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 976b254b-8df5-4665-a86f-050880756666
+		summarizeBy: none
+		sourceColumn: FechaCorte
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column UmbralAprobacion
+		dataType: double
+		formatString: #,0
+		lineageTag: 02d39994-9920-4681-aff5-1022bb152943
+		summarizeBy: none
+		sourceColumn: UmbralAprobacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column UmbralAlto
+		dataType: double
+		formatString: #,0
+		lineageTag: cdf83c0a-a3c5-46f8-9f6e-6dfea27343a4
+		summarizeBy: none
+		sourceColumn: UmbralAlto
+
+		annotation SummarizationSetBy = Automatic
+
+	column UmbralMedio
+		dataType: double
+		formatString: #,0
+		lineageTag: 121c200a-701e-4f5f-8b9f-62a27fbee4c0
+		summarizeBy: none
+		sourceColumn: UmbralMedio
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parametros = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Valor = (nombre as text) => Origen{[Item = nombre, Kind = "DefinedName"]}[Data]{0}[Column1],
+				    Resultado = #table(type table [FechaCorte = date, UmbralAprobacion = number, UmbralAlto = number, UmbralMedio = number], {{Date.From(Valor("FechaCorte")), Valor("UmbralAprobacion"), Valor("UmbralAlto"), Valor("UmbralMedio")}})
+				in
+				    Resultado
+
+	annotation PBI_ResultType = Table
+

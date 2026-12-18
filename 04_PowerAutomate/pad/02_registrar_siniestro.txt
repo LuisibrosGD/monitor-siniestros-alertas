@@ -1,0 +1,59 @@
+SET RutaExcel TO $'''C:\CHAMBA\Proyectos\monitor-siniestros\02_Excel\Monitor_Siniestros_demo.xlsx'''
+SET UmbralAprobacion TO 8000
+SET Ramos TO ['Vehicular', 'Salud', 'Hogar', 'Vida']
+SET Canales TO ['Web', 'Call Center', 'Broker', 'Agencia', 'App']
+SET Regiones TO ['Lima', 'Arequipa', 'La Libertad', 'Piura', 'Cusco', 'Lambayeque', 'Junín']
+SET Decisiones TO ['Aprobar', 'Rechazar']
+Display.SelectFromListDialog.SelectFromList Title: $'''Nuevo siniestro''' Message: $'''Ramo del siniestro''' List: Ramos IsTopMost: True AllowEmpty: False SelectedItem=> Ramo SelectedIndex=> SelectedIndex ButtonPressed=> ButtonPressed
+Display.InputDialog Title: $'''Nuevo siniestro''' Message: $'''Monto reclamado en soles (solo números, sin comas)''' DefaultValue: $'''1500''' InputType: Display.InputType.SingleLine IsTopMost: True UserInput=> MontoTexto ButtonPressed=> ButtonPressed
+Text.ToNumber Text: MontoTexto Number=> Monto
+Display.InputDialog Title: $'''Nuevo siniestro''' Message: $'''ID de póliza''' DefaultValue: $'''POL-000280''' InputType: Display.InputType.SingleLine IsTopMost: True UserInput=> Poliza ButtonPressed=> ButtonPressed
+Display.SelectFromListDialog.SelectFromList Title: $'''Nuevo siniestro''' Message: $'''Canal de reporte''' List: Canales IsTopMost: True AllowEmpty: False SelectedItem=> Canal SelectedIndex=> SelectedIndex ButtonPressed=> ButtonPressed
+Display.SelectFromListDialog.SelectFromList Title: $'''Nuevo siniestro''' Message: $'''Región''' List: Regiones IsTopMost: True AllowEmpty: False SelectedItem=> Region SelectedIndex=> SelectedIndex ButtonPressed=> ButtonPressed
+Excel.LaunchExcel.LaunchAndOpenUnderExistingProcess Path: RutaExcel Visible: True ReadOnly: False Instance=> ExcelInstance
+Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: ExcelInstance Name: $'''Parametros'''
+Excel.ReadFromExcel.ReadCell Instance: ExcelInstance StartColumn: $'''B''' StartRow: 3 CellValue=> FechaHoy
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: $'''=COUNTIF(tSiniestros[Ramo],"%Ramo%")''' Column: $'''Z''' Row: 1
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: $'''="SIN-"&TEXT(ROWS(tSiniestros[ID_Siniestro])+1,"000000")''' Column: $'''Z''' Row: 2
+Excel.ReadFromExcel.ReadCell Instance: ExcelInstance StartColumn: $'''Z''' StartRow: 1 CellValue=> ConteoRamo
+Excel.ReadFromExcel.ReadCell Instance: ExcelInstance StartColumn: $'''Z''' StartRow: 2 CellValue=> IdNuevo
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: $'''''' Column: $'''Z''' Row: 1
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: $'''''' Column: $'''Z''' Row: 2
+Text.ConvertDateTimeToText.FromCustomDateTime DateTime: FechaHoy CustomFormat: $'''yyyy-MM-dd''' Result=> FechaISO
+Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: ExcelInstance Name: $'''Analistas'''
+Excel.ReadFromExcel.ReadAllCells Instance: ExcelInstance FirstLineIsHeader: True RangeValue=> Analistas
+Variables.CreateNewList List=> ListaAnalistas
+LOOP FOREACH CurrentItem IN Analistas
+    IF CurrentItem['Ramo_Especialidad'] = Ramo THEN
+        IF CurrentItem['Activo'] = $'''Sí''' THEN
+            Variables.AddItemToList Item: CurrentItem['ID_Analista'] List: ListaAnalistas
+        END
+    END
+END
+Variables.TruncateNumber.GetIntegerPart Number: ConteoRamo / ListaAnalistas.Count Result=> Vueltas
+SET Indice TO ConteoRamo - Vueltas * ListaAnalistas.Count
+SET AnalistaAsignado TO ListaAnalistas[Indice]
+SET Estado TO $'''Reportado'''
+IF Monto > UmbralAprobacion THEN
+    Display.SelectFromListDialog.SelectFromList Title: $'''Aprobación requerida''' Message: $'''%IdNuevo% (%Ramo%) por S/ %Monto% supera el umbral de S/ %UmbralAprobacion%. ¿Qué decide el supervisor?''' List: Decisiones IsTopMost: True AllowEmpty: False SelectedItem=> Decision SelectedIndex=> SelectedIndex ButtonPressed=> ButtonPressed
+    IF Decision = $'''Aprobar''' THEN
+        SET Estado TO $'''En evaluación'''
+    ELSE
+        SET Estado TO $'''Observado'''
+    END
+END
+Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: ExcelInstance Name: $'''Siniestros'''
+Excel.GetFirstFreeColumnRow Instance: ExcelInstance FirstFreeColumn=> FirstFreeColumn FirstFreeRow=> FirstFreeRow
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: IdNuevo Column: $'''A''' Row: FirstFreeRow
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: Poliza Column: $'''B''' Row: FirstFreeRow
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: Ramo Column: $'''C''' Row: FirstFreeRow
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: FechaISO Column: $'''D''' Row: FirstFreeRow
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: FechaISO Column: $'''E''' Row: FirstFreeRow
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: Estado Column: $'''G''' Row: FirstFreeRow
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: Canal Column: $'''H''' Row: FirstFreeRow
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: Region Column: $'''I''' Row: FirstFreeRow
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: AnalistaAsignado Column: $'''J''' Row: FirstFreeRow
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: Monto Column: $'''K''' Row: FirstFreeRow
+Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: 0 Column: $'''L''' Row: FirstFreeRow
+Excel.CloseExcel.CloseAndSave Instance: ExcelInstance
+Display.ShowMessageDialog.ShowMessage Title: $'''Siniestro registrado''' Message: $'''%IdNuevo% (%Ramo%, S/ %Monto%) asignado a %AnalistaAsignado%. Estado: %Estado%. Fila %FirstFreeRow% de la hoja Siniestros.''' Icon: Display.Icon.Information Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> ButtonPressed

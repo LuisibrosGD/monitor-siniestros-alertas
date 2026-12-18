@@ -1,0 +1,44 @@
+table fPrimas
+	lineageTag: 68cf38ba-2839-4fe0-9c81-5514e381a565
+
+	column Mes
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 3012ff09-30a1-4acf-ba93-693153cf20d8
+		summarizeBy: none
+		sourceColumn: Mes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ramo
+		dataType: string
+		isHidden
+		lineageTag: b34be9a8-637b-4b69-a208-3214a90d6543
+		summarizeBy: none
+		sourceColumn: Ramo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Prima_Devengada
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 24103f16-c94f-4459-b79f-b8d778bcf78d
+		summarizeBy: sum
+		sourceColumn: Prima_Devengada
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fPrimas = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Tabla = Origen{[Item = "tPrimas", Kind = "Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Tabla, {{"Mes", type date}, {"Ramo", type text}, {"Prima_Devengada", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+
