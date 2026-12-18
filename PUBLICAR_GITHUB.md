@@ -1,5 +1,7 @@
 # Publicar el proyecto en GitHub
 
+**Ya publicado:** https://github.com/LuisibrosGD/monitor-siniestros-alertas (repositorio público).
+
 Pasos para subir el proyecto tú mismo. Nada se publica sin que ejecutes estos comandos.
 
 ## 1. Crear el repositorio en github.com
